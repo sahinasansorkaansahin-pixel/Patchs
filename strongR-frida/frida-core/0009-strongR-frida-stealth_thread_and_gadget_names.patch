@@ -1,0 +1,98 @@
+From 9290ba4c1435ffaecb4ae33db6da8aeac211191a Mon Sep 17 00:00:00 2001
+From: hluwa <hluwa888@gmail.com>
+Date: Sun, 27 Dec 2026 17:44:24 +0300
+Subject: [PATCH] strongR-frida: stealth_thread_and_gadget_names
+
+---
+ lib/agent/agent.vala     | 8 ++++----
+ lib/gadget/gadget-glue.c | 2 +-
+ lib/gadget/gadget.vala   | 6 +++---
+ 3 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/lib/agent/agent.vala b/lib/agent/agent.vala
+index b635615..872953d 100644
+--- a/lib/agent/agent.vala
++++ b/lib/agent/agent.vala
+@@ -494,7 +494,7 @@ namespace Frida.Agent {
+ 		}
+ 
+ 		private void keep_running_eternalized () {
+-			agent_gthread = new Thread<bool> ("frida-eternal-agent", () => {
++			agent_gthread = new Thread<bool> ((string) GLib.Base64.decode("ZnJpZGEtZXRlcm5hbC1hZ2V0"), () => {
+ 				var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+ 
+ 				agent_tid = Gum.Process.get_current_thread_id ();
+@@ -690,7 +690,7 @@ namespace Frida.Agent {
+ 					assert_not_reached ();
+ 				}
+ 			} else {
+-				agent_gthread = new Thread<bool> ("frida-eternal-agent", () => {
++				agent_gthread = new Thread<bool> ((string) GLib.Base64.decode("ZnJpZGEtZXRlcm5hbC1hZ2V0"), () => {
+ 					var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+ 					run_after_transition ();
+ 					ignore_scope = null;
+@@ -798,7 +798,7 @@ namespace Frida.Agent {
+ 					assert_not_reached ();
+ 				}
+ 			} else {
+-				agent_gthread = new Thread<bool> ("frida-eternal-agent", () => {
++				agent_gthread = new Thread<bool> ((string) GLib.Base64.decode("ZnJpZGEtZXRlcm5hbC1hZ2V0"), () => {
+ 					var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+ 					run_after_transition ();
+ 					ignore_scope = null;
+@@ -1597,7 +1597,7 @@ namespace Frida.Agent {
+ 
+ 				emulated_bridge_state = new BridgeState (parameters.str);
+ 
+-				emulated_worker = new Thread<void> ("frida-agent-emulated", run_emulated_agent);
++				emulated_worker = new Thread<void> ((string) GLib.Base64.decode("ZnJpZGEtYWdlbnQtZW11bGF0ZWQ"), run_emulated_agent);
+ 
+ 				var connection = yield new DBusConnection (stream, ServerGuid.HOST_SESSION_SERVICE,
+ 					AUTHENTICATION_SERVER | AUTHENTICATION_ALLOW_ANONYMOUS, null, cancellable);
+diff --git a/lib/gadget/gadget-glue.c b/lib/gadget/gadget-glue.c
+index c5306bf..edca73f 100644
+--- a/lib/gadget/gadget-glue.c
++++ b/lib/gadget/gadget-glue.c
+@@ -112,7 +112,7 @@ frida_gadget_environment_init (void)
+ 
+   worker_context = g_main_context_ref (g_main_context_default ());
+   worker_loop = g_main_loop_new (worker_context, FALSE);
+-  worker_thread = g_thread_new ("frida-gadget", run_worker_loop, NULL);
++  worker_thread = g_thread_new ((const gchar *) g_base64_decode ("ZnJpZGEtZ2FkZ2V0", NULL), run_worker_loop, NULL);
+ }
+ 
+ void
+diff --git a/lib/gadget/gadget.vala b/lib/gadget/gadget.vala
+index 9e474df..5a4c7e4 100644
+--- a/lib/gadget/gadget.vala
++++ b/lib/gadget/gadget.vala
+@@ -582,7 +582,7 @@ namespace Frida.Gadget {
+ 				var inet_address = listen_address as InetSocketAddress;
+ 				if (inet_address != null) {
+ 					uint16 listen_port = inet_address.get_port ();
+-					Environment.set_thread_name ("frida-gadget-tcp-%u".printf (listen_port));
++					Environment.set_thread_name (((string) GLib.Base64.decode("ZnJpZGEtZ2FkZ2V0LXRjcC0ldQ==")).printf (listen_port));
+ 					if (request != null) {
+ 						request.set_value (listen_port);
+ 					} else {
+@@ -593,7 +593,7 @@ namespace Frida.Gadget {
+ 				} else {
+ #if !WINDOWS
+ 					var unix_address = (UnixSocketAddress) listen_address;
+-					Environment.set_thread_name ("frida-gadget-unix");
++					Environment.set_thread_name ((string) GLib.Base64.decode("ZnJpZGEtZ2FkZ2V0LXVuaXg="));
+ 					if (request != null) {
+ 						request.set_value (0);
+ 					} else {
+@@ -1735,7 +1735,7 @@ namespace Frida.Gadget {
+ 				}
+ 
+ 				uint pid = get_process_id ();
+-				string identifier = "re.frida.Gadget";
++				string identifier = (string) GLib.Base64.decode("cmUuZnJpZGEuR2FkZ2V0");
+ 				string name = "Gadget";
+ 				var no_parameters = make_parameters_dict ();
+ 				this_app = HostApplicationInfo (identifier, name, pid, no_parameters);
+-- 
+2.56.1.windows.1
+
